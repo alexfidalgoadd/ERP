@@ -1,0 +1,26 @@
+version: '3.9'
+services:
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: erpuser
+      POSTGRES_PASSWORD: erpPass123
+      POSTGRES_DB: erpdb
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+  backend:
+    build: .
+    volumes:
+      - .:/app
+    working_dir: /app
+    command: bash -c "pip install --no-cache-dir -r requirements.txt && python manage.py runserver 0.0.0.0:8000"
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgres://erpuser:erpPass123@db:5432/erpdb
+    depends_on:
+      - db
+volumes:
+  postgres_data:
